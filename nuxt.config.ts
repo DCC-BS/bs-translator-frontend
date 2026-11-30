@@ -174,17 +174,20 @@ export default defineNuxtConfig({
             enabled: false,
         },
         registerType: "autoUpdate",
+        // @dcc-bs/common-ui.bs.js >= 2.2 bundles pdf.js (~2.5 MB lazy chunk),
+        // which is over workbox's 2 MiB default and fails the build.
+        // @vite-pwa/nuxt 2 takes this option at the top level, not in `workbox`.
+        maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         workbox: {
             globPatterns: ["**/*.{js,css,html,png,jpg,jpeg,svg,ico}"],
             globIgnores: ["dev-sw-dist/**/*"],
-            // @dcc-bs/common-ui.bs.js >= 2.2 bundles pdf.js (~2.5 MB lazy chunk),
-            // which is over workbox's 2 MiB default and fails the build.
-            maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
             // SSR app: "/" is not precached, so a navigation fallback would make
             // workbox throw and skip registering the routes below
             navigateFallback: null,
             clientsClaim: true,
             skipWaiting: true,
+            // @vite-pwa/nuxt 1 enabled this by default; 2 no longer does.
+            cleanupOutdatedCaches: true,
             runtimeCaching: [
                 {
                     urlPattern: /\/favicon\.ico$/,
