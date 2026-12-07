@@ -1,6 +1,6 @@
 {
     "name": "bs-translator-frontend",
-    "version": "1.6.4",
+    "version": "1.6.5",
     "private": true,
     "scripts": {
         "dev": "nuxt dev",
@@ -20,7 +20,7 @@
     },
     "dependencies": {
         "@ai-sdk/vue": "^4.0.65",
-        "@dcc-bs/audio-recorder.bs.js": "^2.3.2",
+        "@dcc-bs/audio-recorder.bs.js": "^2.3.3",
         "@dcc-bs/common-ui.bs.js": "2.2.5",
         "@dcc-bs/communication.bs.js": "^0.1.5",
         "@dcc-bs/dependency-injection.bs.js": "^0.0.20",
@@ -35,7 +35,7 @@
         "@vueuse/core": "^15.0.0",
         "dexie": "^4.2.1",
         "driver.js": "^1.4.0",
-        "motion-v": "^2.0.0",
+        "motion-v": "^2.13.0",
         "nuxt": "^4.6.4",
         "pino": "^10.3.1",
         "tailwindcss": "^4.2.2",
