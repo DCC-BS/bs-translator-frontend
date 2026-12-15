@@ -15,7 +15,6 @@ services:
         environment:
             - HUGGING_FACE_HUB_TOKEN=${HUGGING_FACE_HUB_TOKEN}
             - HUGGING_FACE_CACHE_DIR=${HUGGING_FACE_CACHE_DIR}
-        runtime: nvidia
         deploy:
             resources:
                 reservations:
