@@ -135,7 +135,7 @@ run = 'if [ "${CI:-}" = "true" ] && [ -d .output ]; then echo "e2e:build: reusin
 description = "serve the E2E production build on port 4300 (dummy data)"
 # Onboarding tour and disclaimer stay enabled because their overlays are under
 # test (onboardingTour.spec.ts); changelog and system status are untested noise.
-env = { APP_MODE = "ci", DUMMY = true, PORT = "4300", NUXT_PUBLIC_COMMON_UI_DISABLE_CHANGELOG = true, NUXT_PUBLIC_COMMON_UI_DISABLE_SYSTEM_STATUS = true, NUXT_PUBLIC_COMMON_UI_DISABLE_ONBOARDING = "false", NUXT_PUBLIC_COMMON_UI_DISABLE_DISCLAIMER = "false" }
+env = { APP_MODE = "ci", DUMMY = true, PORT = "4300", NUXT_INTEGRATION_API_KEY = "e2e-integration-key", NUXT_PUBLIC_COMMON_UI_DISABLE_CHANGELOG = true, NUXT_PUBLIC_COMMON_UI_DISABLE_SYSTEM_STATUS = true, NUXT_PUBLIC_COMMON_UI_DISABLE_ONBOARDING = "false", NUXT_PUBLIC_COMMON_UI_DISABLE_DISCLAIMER = "false" }
 run = "node .output/server/index.mjs"
 
 [tasks."test:e2e"]

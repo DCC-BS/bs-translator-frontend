@@ -152,6 +152,11 @@ export default defineNuxtConfig({
         },
     },
     runtimeConfig: {
+        // MCP endpoint for AI assistants (docs/open-webui-integration.md). Off without a key.
+        integration: {
+            apiKey: "", // NUXT_INTEGRATION_API_KEY
+            appUrl: "", // NUXT_INTEGRATION_APP_URL, public URL of this app
+        },
         feedback: {
             repo: "Feedback",
             repoOwner: "DCC-BS",

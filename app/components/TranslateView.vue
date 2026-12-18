@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import { motion } from "motion-v";
 import { CONVERTIBLE_FILE_ACCEPT } from "~/utils/constants";
+import { parseDeepLink } from "~/utils/deepLink";
 
 // Get translation states and functions from the translate composable
 const {
@@ -31,6 +32,24 @@ onMounted(() => {
 
 onUnmounted(() => {
     unregisterSetExampleTextHandler();
+});
+
+// A link such as /?text=…&source=de&target=fr (from the Bebbi Bot result card) prefills
+// the page and translates. The query is dropped first so a reload does not repeat it.
+const route = useRoute();
+const router = useRouter();
+onMounted(async () => {
+    const link = parseDeepLink(route.query);
+    if (!link) {
+        return;
+    }
+    await router.replace({ query: {} });
+    if (link.source) sourceLanguage.value = link.source;
+    if (link.target) targetLanguage.value = link.target;
+    if (link.text) {
+        sourceText.value = link.text;
+        await handleTranslate();
+    }
 });
 
 /**

@@ -28,6 +28,7 @@ BS Translator is a modern web application for advanced text translation with fil
 - **Drag & Drop Support**: Easy file upload with visual feedback
 - **Guided Onboarding Tour**: Built-in walkthrough with restart controls from the navigation bar
 - **Installable PWA**: App manifest and icons for adding the translator to devices
+- **AI assistant integration**: an MCP endpoint lets assistants such as Bebbi Bot translate for a user and show the result as a card; see [docs/ai-assistant-integration.md](docs/ai-assistant-integration.md)
 
 ## Technology Stack
 
@@ -68,6 +69,8 @@ The following environment variables have defaults and can be overridden as neede
 | `NUXT_PUBLIC_LOGGER_LOGLEVEL`                  | Runtime log level of the server and the browser loggers                                         | `LOG_LEVEL`                                         | enum: trace, debug, info, warn, error, fatal        |
 | `NUXT_PUBLIC_LOGGER_APP`                       | Service name in log lines (`app` field)                                                         | `bs-translator-frontend`                            | string                                              |
 | `NUXT_PUBLIC_APP_CONFIG_APP_LIST_URL_TEMPLATE` | App switcher link template, `{APP_NAME}` is replaced by the app slug                            | `http://{APP_NAME}.localhost.ch` (required in prod) | string                                              |
+| `NUXT_INTEGRATION_API_KEY`                     | Bearer key of the MCP endpoint `/api/integration/mcp`; empty switches the endpoint off          | -                                                   | string (sensitive)                                  |
+| `NUXT_INTEGRATION_APP_URL`                     | Public URL of this app for the card's "open in the translator" link                             | origin of the request                               | URL                                                 |
 
 > **Note:** Build-time variables (`LOGGER_LAYER_URI`) are resolved during `nuxt build` and must be passed as build arguments in Docker.
 
