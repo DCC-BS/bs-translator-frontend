@@ -31,7 +31,7 @@ const HEADLINE_SCRIPT = `function headline(data) {
 }`;
 
 const DETECT_DESCRIPTION =
-    "Erkennt, in welcher Sprache ein Text geschrieben ist (BS Übersetzer), als Sprachcode mit Sicherheit von 0 bis 1. Nutze es, wenn die Person wissen will, welche Sprache ein Text hat. Zum Übersetzen brauchst du es nicht: translate_text erkennt die Ausgangssprache selbst.";
+    "Erkennt, in welcher Sprache ein Text geschrieben ist (BS Übersetzer), als Sprachcode mit Sicherheit von 0 bis 1. Nutze es, wenn die Person wissen will, welche Sprache ein Text hat; zum Übersetzen nicht nötig.";
 
 /** Fields of the translator's domain list the model may name ("None" means no domain). */
 const DOMAINS = domains.filter((domain) => domain !== "None") as [
@@ -40,10 +40,8 @@ const DOMAINS = domains.filter((domain) => domain !== "None") as [
 ];
 
 const TRANSLATE_DESCRIPTION = [
-    "Übersetzt einen Text mit dem BS Übersetzer der Verwaltung Basel-Stadt (Datenschutz: die Texte bleiben in der kantonalen Infrastruktur).",
-    "Nutze das Werkzeug immer, wenn die Person einen Text übersetzen lassen will, statt selbst zu übersetzen.",
-    "Das Ergebnis zeigt die App der Person als Karte mit Kopieren-Knopf an: Gib die Übersetzung danach nicht noch einmal vollständig aus, sondern bestätige kurz oder biete eine Anpassung an (Ton, Fachgebiet).",
-    "Fehlt die Zielsprache, frag nach. Bei «Englisch» ohne weitere Angabe nimm en-us. Nenne ein Fachgebiet (domain) und ein Glossar, wenn die Person Fachbegriffe vorgibt.",
+    "Übersetzt einen Text mit dem BS Übersetzer der Verwaltung Basel-Stadt (die Texte bleiben in der kantonalen Infrastruktur). Nutze es immer, wenn die Person übersetzen lassen will, statt selbst zu übersetzen.",
+    "Das Ergebnis zeigt die App als Karte an: Gib die Übersetzung danach nicht noch einmal aus, sondern bestätige kurz. Fehlt die Zielsprache, frag nach. «Englisch» ohne Angabe ist en-us.",
 ].join(" ");
 
 /**
@@ -96,38 +94,36 @@ export function createIntegrationServer(
                 target_language: z
                     .string()
                     .describe(
-                        `Zielsprache als Code. Gängig: de, en-us, en-gb, fr, it, es, pt, sq, tr, ar, uk, ru. Alle: ${TARGET_LANGUAGES.join(", ")}.`,
+                        "Zielsprache als Code, z. B. de, en-us, fr, it, es, pt, tr, ar, uk.",
                     ),
                 source_language: z
                     .string()
                     .optional()
                     .describe(
-                        "Ausgangssprache als Code. Weglassen, wenn sie nicht genannt ist: sie wird erkannt.",
+                        "Ausgangssprache als Code. Weglassen: sie wird erkannt.",
                     ),
                 tone: z
                     .string()
                     .optional()
                     .describe(
-                        "Gewünschter Ton, z. B. «formell» oder «einfache Sprache». Weglassen, um den Ton des Originals zu behalten.",
+                        "Gewünschter Ton, z. B. «formell». Weglassen für den Ton des Originals.",
                     ),
                 context: z
                     .string()
                     .optional()
                     .describe(
-                        "Hintergrund, der die Übersetzung verbessert, z. B. «Brief an eine Schulleitung».",
+                        "Hintergrund, z. B. «Brief an eine Schulleitung».",
                     ),
                 domain: z
                     .enum(DOMAINS)
                     .optional()
-                    .describe(
-                        "Fachgebiet für passende Fachbegriffe. Weglassen, wenn es keines gibt.",
-                    ),
+                    .describe("Fachgebiet für passende Fachbegriffe."),
                 glossary: z
                     .string()
                     .max(5000)
                     .optional()
                     .describe(
-                        "Begriffe, die so übersetzt werden müssen, eine Zeile pro Begriff im Format «Begriff: gewünschte Übersetzung oder Erklärung».",
+                        "Vorgegebene Begriffe, eine Zeile pro Begriff: «Begriff: Übersetzung».",
                     ),
             },
             annotations: {
