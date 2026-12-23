@@ -40,7 +40,9 @@ test.describe("MCP endpoint for AI assistants", () => {
         expect(response.status()).toBe(405);
     });
 
-    test("lists translate_text with the result card", async ({ request }) => {
+    test("lists translate_text with the result card and detect_language without", async ({
+        request,
+    }) => {
         const response = await request.post(MCP_PATH, {
             headers,
             data: rpc("tools/list"),
@@ -48,12 +50,55 @@ test.describe("MCP endpoint for AI assistants", () => {
         expect(response.status()).toBe(200);
         const { result } = await response.json();
 
-        expect(result.tools).toHaveLength(1);
-        const [tool] = result.tools;
-        expect(tool.name).toBe("translate_text");
+        expect(result.tools.map((t: { name: string }) => t.name)).toEqual([
+            "translate_text",
+            "detect_language",
+        ]);
+        const [tool, detect] = result.tools;
         expect(tool.inputSchema.required).toEqual(["text", "target_language"]);
+        expect(tool.inputSchema.properties.domain.enum).toContain("Legal");
+        expect(tool.inputSchema.properties.domain.enum).not.toContain("None");
+        expect(tool.inputSchema.properties.glossary).toBeDefined();
         // The host finds the card through this key (MCP Apps).
         expect(tool._meta.ui.resourceUri).toBe(CARD_URI);
+        expect(detect._meta).toBeUndefined();
+    });
+
+    test("detects the language of a text", async ({ request }) => {
+        const response = await request.post(MCP_PATH, {
+            headers,
+            data: rpc("tools/call", {
+                name: "detect_language",
+                arguments: { text: "Guten Tag, wie geht es Ihnen?" },
+            }),
+        });
+        const { result } = await response.json();
+        expect(result.isError).toBeFalsy();
+        expect(result.structuredContent).toEqual({
+            language: "de",
+            confidence: 0.99,
+        });
+        expect(JSON.parse(result.content[0].text)).toEqual(
+            result.structuredContent,
+        );
+    });
+
+    test("accepts a domain and a glossary", async ({ request }) => {
+        const response = await request.post(MCP_PATH, {
+            headers,
+            data: rpc("tools/call", {
+                name: "translate_text",
+                arguments: {
+                    text: "Die Beschwerde wurde abgewiesen.",
+                    target_language: "fr",
+                    domain: "Legal",
+                    glossary: "Beschwerde: recours",
+                },
+            }),
+        });
+        const { result } = await response.json();
+        expect(result.isError).toBeFalsy();
+        expect(result.structuredContent.target_language).toBe("fr");
     });
 
     test("translates and returns one structured result", async ({

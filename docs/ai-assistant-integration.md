@@ -41,6 +41,8 @@ Bebbi Bot reads it as `BS_TRANSLATOR_MCP_KEY` (see its `docs/app-integration.md`
 | `target_language` | required; a code of `app/models/languages.ts` (`en-us`, `fr`, …). `EN`, `en_US` and `en` are normalised to `en-us` |
 | `source_language` | optional; left out, the backend detects it                                                                         |
 | `tone`, `context` | optional free text, passed to the backend                                                                          |
+| `domain`          | optional subject area of the translator (`Legal`, `Medical`, `Government`, …), for matching terminology            |
+| `glossary`        | optional, one `term: translation or explanation` per line                                                          |
 
 The result is `structuredContent` `{ translation, source_language, target_language, app_url }`. The text block holds the
 same JSON on purpose: Open WebUI then gives the model one copy instead of two. An unknown language, a failed or broken
@@ -49,6 +51,13 @@ stream, or an unreachable backend returns `isError: true` with a German message 
 The tool description tells the model to use it instead of translating itself, not to repeat the translation (the card
 shows it), and to ask when the target language is missing. Changing that behaviour means changing that description
 (`server/utils/integration/server.ts`).
+
+### Tool `detect_language`
+
+`detect_language(text)` returns `{ language, confidence }` from the backend's own detection (`POST
+/translation/detect-language`), as a code of the language list and a value from 0 to 1. It has no card; the model words the
+answer. `translate_text` detects the source language itself, so the model only needs this tool when the person asks
+which language a text is in.
 
 ### Result card (MCP App)
 
@@ -86,7 +95,11 @@ Register it in `createIntegrationServer` (`server/utils/integration/server.ts`) 
 - **One key, no user.** Every call carries the same bearer key, and the backend sees the fixed client id
   `mcp-integration` (usage tracking). It does not know which person asked. The translator backend takes no user
   token today; apps whose backend validates Entra tokens (TextMate) need a token path first.
-- **Files.** Only text goes through. Translating an uploaded document is not offered.
+- **Files.** Only text goes through. Not offered, because they need file sharing between the assistant and the app:
+  document translation (`/convert/doc`), audio transcription (`/transcription/audio`) and photo translation
+  (`/translation/image`).
+- **Tool cost.** Each tool adds its description to every chat message of a model that has the server switched on (roughly
+  200 to 400 tokens per tool).
 - **Streaming.** The tool waits for the whole translation. Long texts take as long as in the app.
 
 ## Test

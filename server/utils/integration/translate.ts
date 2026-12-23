@@ -47,6 +47,56 @@ export type TranslateArguments = {
 
 export class TranslationFailedError extends Error {}
 
+export type LanguageDetection = {
+    /** A code of the translator's language list. */
+    language: string;
+    /** 0 to 1. */
+    confidence: number;
+};
+
+/** Which language a text is written in, as the translator's own detection sees it. */
+export async function detectLanguage(
+    text: string,
+    options: { signal?: AbortSignal } = {},
+): Promise<LanguageDetection> {
+    const config = useRuntimeConfig();
+
+    if (config.public.useDummyData) {
+        return { language: "de", confidence: 0.99 };
+    }
+
+    const response = await backendFetch(
+        `${config.apiUrl}/translation/detect-language`,
+        {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "X-Client-Id": INTEGRATION_CLIENT_ID,
+            },
+            body: JSON.stringify({ text }),
+            signal: options.signal,
+        },
+    );
+    if (!response.ok) {
+        throw new TranslationFailedError(
+            `Der Übersetzer antwortete mit Status ${response.status}.`,
+        );
+    }
+    const result = (await response.json().catch(() => undefined)) as
+        | { language?: unknown; confidence?: unknown }
+        | undefined;
+    if (typeof result?.language !== "string") {
+        throw new TranslationFailedError(
+            "Die Sprache konnte nicht erkannt werden.",
+        );
+    }
+    return {
+        language: result.language,
+        confidence:
+            typeof result.confidence === "number" ? result.confidence : 0,
+    };
+}
+
 /**
  * Translates `text` through the translator backend and returns the finished text.
  * The backend streams plain text; this collects the stream, and turns the

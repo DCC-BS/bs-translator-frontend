@@ -1,6 +1,8 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
+import { domains } from "../../../app/models/domain";
 import {
+    detectLanguage,
     normalizeLanguage,
     TARGET_LANGUAGES,
     TranslationFailedError,
@@ -28,11 +30,20 @@ const HEADLINE_SCRIPT = `function headline(data) {
   return languageName(data.source_language) + " → " + languageName(data.target_language);
 }`;
 
+const DETECT_DESCRIPTION =
+    "Erkennt, in welcher Sprache ein Text geschrieben ist (BS Übersetzer), als Sprachcode mit Sicherheit von 0 bis 1. Nutze es, wenn die Person wissen will, welche Sprache ein Text hat. Zum Übersetzen brauchst du es nicht: translate_text erkennt die Ausgangssprache selbst.";
+
+/** Fields of the translator's domain list the model may name ("None" means no domain). */
+const DOMAINS = domains.filter((domain) => domain !== "None") as [
+    string,
+    ...string[],
+];
+
 const TRANSLATE_DESCRIPTION = [
     "Übersetzt einen Text mit dem BS Übersetzer der Verwaltung Basel-Stadt (Datenschutz: die Texte bleiben in der kantonalen Infrastruktur).",
     "Nutze das Werkzeug immer, wenn die Person einen Text übersetzen lassen will, statt selbst zu übersetzen.",
     "Das Ergebnis zeigt die App der Person als Karte mit Kopieren-Knopf an: Gib die Übersetzung danach nicht noch einmal vollständig aus, sondern bestätige kurz oder biete eine Anpassung an (Ton, Fachgebiet).",
-    "Fehlt die Zielsprache, frag nach. Bei «Englisch» ohne weitere Angabe nimm en-us.",
+    "Fehlt die Zielsprache, frag nach. Bei «Englisch» ohne weitere Angabe nimm en-us. Nenne ein Fachgebiet (domain) und ein Glossar, wenn die Person Fachbegriffe vorgibt.",
 ].join(" ");
 
 /**
@@ -43,7 +54,7 @@ export function createIntegrationServer(
     context: IntegrationContext,
 ): McpServer {
     const server = new McpServer(
-        { name: "bs-translator", version: "1.0.0" },
+        { name: "bs-translator", version: "1.1.0" },
         {
             instructions:
                 "BS Übersetzer: übersetzt Texte in über 50 Sprachen für die Verwaltung des Kantons Basel-Stadt.",
@@ -105,6 +116,19 @@ export function createIntegrationServer(
                     .describe(
                         "Hintergrund, der die Übersetzung verbessert, z. B. «Brief an eine Schulleitung».",
                     ),
+                domain: z
+                    .enum(DOMAINS)
+                    .optional()
+                    .describe(
+                        "Fachgebiet für passende Fachbegriffe. Weglassen, wenn es keines gibt.",
+                    ),
+                glossary: z
+                    .string()
+                    .max(5000)
+                    .optional()
+                    .describe(
+                        "Begriffe, die so übersetzt werden müssen, eine Zeile pro Begriff im Format «Begriff: gewünschte Übersetzung oder Erklärung».",
+                    ),
             },
             annotations: {
                 readOnlyHint: true,
@@ -136,6 +160,8 @@ export function createIntegrationServer(
                         sourceLanguage: source,
                         tone: args.tone,
                         context: args.context,
+                        domain: args.domain,
+                        glossary: args.glossary,
                     },
                     { signal: extra.signal },
                 );
@@ -144,6 +170,38 @@ export function createIntegrationServer(
                     source_language: source ?? null,
                     target_language: target,
                     app_url: context.appUrl,
+                });
+            } catch (error) {
+                if (error instanceof TranslationFailedError) {
+                    return toolError(error.message);
+                }
+                return toolError(
+                    "Der Übersetzer ist gerade nicht erreichbar. Bitte später erneut versuchen.",
+                );
+            }
+        },
+    );
+
+    server.registerTool(
+        "detect_language",
+        {
+            title: "Sprache erkennen",
+            description: DETECT_DESCRIPTION,
+            inputSchema: {
+                text: z
+                    .string()
+                    .min(1)
+                    .max(MAX_TEXT_LENGTH)
+                    .describe("Der Text, dessen Sprache erkannt werden soll."),
+            },
+            annotations: { readOnlyHint: true, openWorldHint: false },
+        },
+        async (args, extra) => {
+            try {
+                return toolResult({
+                    ...(await detectLanguage(args.text, {
+                        signal: extra.signal,
+                    })),
                 });
             } catch (error) {
                 if (error instanceof TranslationFailedError) {
