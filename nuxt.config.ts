@@ -154,7 +154,8 @@ export default defineNuxtConfig({
     },
     runtimeConfig: {
         // The MCP endpoint for AI assistants reads NUXT_INTEGRATION_* (layer app-integration,
-        // docs/ai-assistant-integration.md). Off without NUXT_INTEGRATION_API_KEY.
+        // docs/ai-assistant-integration.md). Off unless NUXT_INTEGRATION_ENABLED=true.
+        integration: { enabled: false },
         feedback: {
             repo: "Feedback",
             repoOwner: "DCC-BS",

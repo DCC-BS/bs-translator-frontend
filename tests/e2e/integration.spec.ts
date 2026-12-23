@@ -1,15 +1,12 @@
 import { expect, test } from "@playwright/test";
 import { skipTour } from "./helpers";
 
-/** Must match NUXT_INTEGRATION_API_KEY of the `e2e:serve` mise task. */
-const API_KEY = "e2e-integration-key";
 const MCP_PATH = "/api/integration/mcp";
 const CARD_URI = "ui://bs-translator/translation-card";
 
 const headers = {
     "Content-Type": "application/json",
     Accept: "application/json, text/event-stream",
-    Authorization: `Bearer ${API_KEY}`,
 };
 
 let nextId = 0;
@@ -18,21 +15,12 @@ function rpc(method: string, params?: object) {
 }
 
 test.describe("MCP endpoint for AI assistants", () => {
-    test("rejects a call without the key or with a wrong one", async ({
-        request,
-    }) => {
-        const body = rpc("tools/list");
-        const none = await request.post(MCP_PATH, {
-            headers: { ...headers, Authorization: "" },
-            data: body,
+    test("answers without a key (internal deployment)", async ({ request }) => {
+        const response = await request.post(MCP_PATH, {
+            headers,
+            data: rpc("tools/list"),
         });
-        expect(none.status()).toBe(401);
-
-        const wrong = await request.post(MCP_PATH, {
-            headers: { ...headers, Authorization: "Bearer wrong" },
-            data: body,
-        });
-        expect(wrong.status()).toBe(401);
+        expect(response.status()).toBe(200);
     });
 
     test("is stateless: GET is not allowed", async ({ request }) => {

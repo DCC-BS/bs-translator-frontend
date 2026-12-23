@@ -6,7 +6,7 @@ result as a card in the chat. This page is the contract; nothing in it is specif
 `app-integration` layer of DCC-BS/nuxt-layers; this app holds the tool and its texts.
 
 ```
-chat ──► assistant ── MCP (Streamable HTTP, Bearer key) ──► this app: /api/integration/mcp ──► backend /translation/text
+chat ──► assistant ── MCP (Streamable HTTP) ──► this app: /api/integration/mcp ──► backend /translation/text
                   ◄── result + ui://bs-translator/translation-card (MCP App) ──┘
 ```
 
@@ -14,24 +14,27 @@ The assistant reaches the **frontend only**. The Nitro server calls the backend,
 
 ## Switch it on
 
-| Variable                   | Meaning                                                                                                  |
-| -------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `NUXT_INTEGRATION_API_KEY` | Bearer key the assistant sends. **Empty = the endpoint answers 404.**                                    |
-| `NUXT_INTEGRATION_APP_URL` | Public URL of this app, used for the "Im Übersetzer öffnen" link. Defaults to the origin of the request. |
+| Variable                   | Meaning                                                                                                    |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `NUXT_INTEGRATION_ENABLED` | `true` switches the endpoint on. **Otherwise it answers 404.**                                             |
+| `NUXT_INTEGRATION_API_KEY` | Optional. If set, callers must send it as `Authorization: Bearer <key>`; it also switches the endpoint on. |
+| `NUXT_INTEGRATION_APP_URL` | Public URL of this app, used for the "Im Übersetzer öffnen" link. Defaults to the origin of the request.   |
 
-Generate the key with `openssl rand -base64 32` and give the same value to the assistant's tool server connection.
-Bebbi Bot reads it as `BS_TRANSLATOR_MCP_KEY` (see its `docs/app-integration.md`).
+The endpoint has **no login of its own**: it relies on the app being reachable only inside the internal network, and the
+translator needs no user identity. Anyone who can reach the frontend can use it, the same as the app's own pages. If the app
+is ever reachable from outside, set a key (`openssl rand -base64 32`) and give the same value to the assistant's tool
+server connection.
 
 ## What the endpoint does
 
 `POST /api/integration/mcp`, JSON-RPC 2.0, **stateless** (one server per request, no session, `GET` answers 405).
 
-| Status    | When                                                                     |
-| --------- | ------------------------------------------------------------------------ |
-| 404       | no key configured                                                        |
-| 401       | `Authorization` missing or not `Bearer <key>` (constant-time comparison) |
-| 405       | not `POST`                                                               |
-| 200 / 202 | MCP answer / notification                                                |
+| Status    | When                                                                      |
+| --------- | ------------------------------------------------------------------------- |
+| 404       | not switched on (`NUXT_INTEGRATION_ENABLED` unset and no key)             |
+| 401       | only with a key configured: `Authorization` missing or not `Bearer <key>` |
+| 405       | not `POST`                                                                |
+| 200 / 202 | MCP answer / notification                                                 |
 
 ### Tool `translate_text`
 
@@ -104,5 +107,5 @@ Register it in `createIntegrationServer` (`server/utils/integration/server.ts`) 
 
 ## Test
 
-`tests/e2e/integration.spec.ts` (runs with `mise run test:e2e`; the `e2e:serve` task sets a key) covers auth, the tool
+`tests/e2e/integration.spec.ts` (runs with `mise run test:e2e`; the `e2e:serve` task switches the endpoint on) covers the tool
 list, a translation in dummy mode, the error text, the card resource and the deep link.
