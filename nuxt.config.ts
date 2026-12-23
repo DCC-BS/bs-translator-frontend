@@ -21,6 +21,7 @@ export default defineNuxtConfig({
         ["github:DCC-BS/nuxt-layers/backend_communication", { install: true }],
         ["github:DCC-BS/nuxt-layers/health_check", { install: false }],
         ["github:DCC-BS/nuxt-layers/dcc-app-config"],
+        ["github:DCC-BS/nuxt-layers/app-integration", { install: true }],
         process.env.USE_FEEDBACK === "true"
             ? ["github:DCC-BS/nuxt-layers/feedback-control", { install: true }]
             : undefined,
@@ -152,11 +153,8 @@ export default defineNuxtConfig({
         },
     },
     runtimeConfig: {
-        // MCP endpoint for AI assistants (docs/open-webui-integration.md). Off without a key.
-        integration: {
-            apiKey: "", // NUXT_INTEGRATION_API_KEY
-            appUrl: "", // NUXT_INTEGRATION_APP_URL, public URL of this app
-        },
+        // The MCP endpoint for AI assistants reads NUXT_INTEGRATION_* (layer app-integration,
+        // docs/ai-assistant-integration.md). Off without NUXT_INTEGRATION_API_KEY.
         feedback: {
             repo: "Feedback",
             repoOwner: "DCC-BS",

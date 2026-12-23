@@ -2,7 +2,8 @@
 
 An AI assistant such as Bebbi Bot (Open WebUI) can use the translator when a user asks for a translation, and shows the
 result as a card in the chat. This page is the contract; nothing in it is specific to Open WebUI, so any
-[MCP](https://modelcontextprotocol.io) client can use it, and another app can copy it.
+[MCP](https://modelcontextprotocol.io) client can use it. The endpoint, the key check and the card shell come from the
+`app-integration` layer of DCC-BS/nuxt-layers; this app holds the tool and its texts.
 
 ```
 chat ──► assistant ── MCP (Streamable HTTP, Bearer key) ──► this app: /api/integration/mcp ──► backend /translation/text
@@ -52,7 +53,7 @@ shows it), and to ask when the target language is missing. Changing that behavio
 ### Result card (MCP App)
 
 `_meta.ui.resourceUri` of the tool points at `ui://bs-translator/translation-card`, a single HTML document
-(`server/utils/integration/translationCard.ts`, MIME type `text/html;profile=mcp-app`, protocol `2026-01-26`). A host
+(built by the layer from the settings in `server/utils/integration/server.ts`, MIME type `text/html;profile=mcp-app`, protocol `2026-01-26`). A host
 that supports MCP Apps renders it in a sandboxed iframe and sends the tool input and result by `postMessage`.
 
 - It shows the language pair, the translation, the source text (folded) and two buttons: **Kopieren** and
@@ -75,8 +76,8 @@ Register it in `createIntegrationServer` (`server/utils/integration/server.ts`) 
 
 ## Adopt it in another app
 
-1. Copy `server/api/integration/mcp.ts`, `server/utils/integration/{auth,server}.ts`, add `@modelcontextprotocol/sdk`
-   and the `integration` block of `runtimeConfig`.
+1. Extend the `app-integration` layer, add `@modelcontextprotocol/sdk` and `zod`, and write `server/api/integration/mcp.ts`
+   and `server/utils/integration/server.ts` as the layer's README shows.
 2. Replace `translate.ts` with calls to that app's backend routes and register that app's tools.
 3. Give it a card if a chat message is a poor fit for the result.
 

@@ -6,11 +6,6 @@ import {
     TranslationFailedError,
     translateText,
 } from "./translate";
-import {
-    MCP_APP_MIME_TYPE,
-    TRANSLATION_CARD_HTML,
-    TRANSLATION_CARD_URI,
-} from "./translationCard";
 
 /** Longest text one call translates; longer documents belong in the app itself. */
 export const MAX_TEXT_LENGTH = 20_000;
@@ -19,6 +14,19 @@ export type IntegrationContext = {
     /** Public URL of this app, used for the "open in the translator" link. */
     appUrl: string;
 };
+
+/** "Deutsch → Englisch" next to the app name on the card; runs inside the card, not on the server. */
+const HEADLINE_SCRIPT = `function headline(data) {
+  function languageName(code) {
+    if (!code) { return "Automatisch erkannt"; }
+    try {
+      return new Intl.DisplayNames(["de"], { type: "language" }).of(code) || code;
+    } catch (e) {
+      return code;
+    }
+  }
+  return languageName(data.source_language) + " → " + languageName(data.target_language);
+}`;
 
 const TRANSLATE_DESCRIPTION = [
     "Übersetzt einen Text mit dem BS Übersetzer der Verwaltung Basel-Stadt (Datenschutz: die Texte bleiben in der kantonalen Infrastruktur).",
@@ -42,26 +50,24 @@ export function createIntegrationServer(
         },
     );
 
-    server.registerResource(
-        "translation-card",
-        TRANSLATION_CARD_URI,
-        {
-            title: "Übersetzung",
-            description: "Karte mit dem übersetzten Text",
-            mimeType: MCP_APP_MIME_TYPE,
+    const resourceUri = registerResultCard(server, {
+        name: "translation-card",
+        uri: "ui://bs-translator/translation-card",
+        title: "Übersetzung",
+        description: "Karte mit dem übersetzten Text",
+        appName: "BS Übersetzer",
+        resultField: "translation",
+        waiting: "Übersetzung wird geladen …",
+        failed: "Die Übersetzung ist fehlgeschlagen.",
+        cancelled: "Die Übersetzung wurde abgebrochen.",
+        sourceLabel: "Ausgangstext",
+        openLabel: "Im Übersetzer öffnen",
+        headlineScript: HEADLINE_SCRIPT,
+        deepLink: {
+            text: "input",
+            params: { source: "source_language", target: "target_language" },
         },
-        async (uri) => ({
-            contents: [
-                {
-                    uri: uri.href,
-                    mimeType: MCP_APP_MIME_TYPE,
-                    text: TRANSLATION_CARD_HTML,
-                    // No network access at all: the card needs none.
-                    _meta: { ui: { csp: {}, prefersBorder: false } },
-                },
-            ],
-        }),
-    );
+    });
 
     server.registerTool(
         "translate_text",
@@ -104,7 +110,7 @@ export function createIntegrationServer(
                 readOnlyHint: true,
                 openWorldHint: false,
             },
-            _meta: { ui: { resourceUri: TRANSLATION_CARD_URI } },
+            _meta: { ui: { resourceUri } },
         },
         async (args, extra) => {
             const target = normalizeLanguage(args.target_language);
@@ -133,18 +139,12 @@ export function createIntegrationServer(
                     },
                     { signal: extra.signal },
                 );
-                const payload = {
+                return toolResult({
                     translation,
                     source_language: source ?? null,
                     target_language: target,
                     app_url: context.appUrl,
-                };
-                // The text block repeats the structured content: Open WebUI then shows
-                // the model one copy instead of two.
-                return {
-                    content: [{ type: "text", text: JSON.stringify(payload) }],
-                    structuredContent: payload,
-                };
+                });
             } catch (error) {
                 if (error instanceof TranslationFailedError) {
                     return toolError(error.message);
@@ -157,11 +157,4 @@ export function createIntegrationServer(
     );
 
     return server;
-}
-
-function toolError(message: string) {
-    return {
-        isError: true as const,
-        content: [{ type: "text" as const, text: message }],
-    };
 }
