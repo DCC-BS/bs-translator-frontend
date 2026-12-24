@@ -20,7 +20,7 @@ export type IntegrationContext = {
 /** "Deutsch → Englisch" next to the app name on the card; runs inside the card, not on the server. */
 const HEADLINE_SCRIPT = `function headline(data) {
   function languageName(code) {
-    if (!code) { return "Automatisch erkannt"; }
+    if (!code || code === "auto") { return "Automatisch erkannt"; }
     try {
       return new Intl.DisplayNames(["de"], { type: "language" }).of(code) || code;
     } catch (e) {
@@ -41,7 +41,7 @@ const DOMAINS = domains.filter((domain) => domain !== "None") as [
 
 const TRANSLATE_DESCRIPTION = [
     "Übersetzt einen Text mit dem BS Übersetzer der Verwaltung Basel-Stadt (die Texte bleiben in der kantonalen Infrastruktur). Nutze es immer, wenn die Person übersetzen lassen will, statt selbst zu übersetzen.",
-    "Das Ergebnis zeigt die App als Karte an: Gib die Übersetzung danach nicht noch einmal aus, sondern bestätige kurz. Fehlt die Zielsprache, frag nach. «Englisch» ohne Angabe ist en-us.",
+    "Der Chat zeigt das Ergebnis in der Regel als Karte an: Wiederhole die Übersetzung dann nicht, sondern bestätige kurz. Zeigt der Chat keine Karten, gib die Übersetzung selbst aus. Fehlt die Zielsprache, frag nach. «Englisch» ohne Angabe ist en-us.",
 ].join(" ");
 
 /**
@@ -163,7 +163,7 @@ export function createIntegrationServer(
                 );
                 return toolResult({
                     translation,
-                    source_language: source ?? null,
+                    source_language: source ?? "auto",
                     target_language: target,
                     app_url: context.appUrl,
                 });

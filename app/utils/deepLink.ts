@@ -28,7 +28,7 @@ export function parseDeepLink(query: Query): DeepLink | undefined {
     const targetCode = single(query.target)?.toLowerCase();
 
     const source =
-        sourceCode && sourceCode in languageMap
+        sourceCode && Object.hasOwn(languageMap, sourceCode)
             ? (sourceCode as LanguageCode)
             : undefined;
     const target =

@@ -46,9 +46,9 @@ onMounted(async () => {
     await router.replace({ query: {} });
     if (link.source) sourceLanguage.value = link.source;
     if (link.target) targetLanguage.value = link.target;
+    // The text watcher in useTranslate translates it: the single trigger, no second request.
     if (link.text) {
         sourceText.value = link.text;
-        await handleTranslate();
     }
 });
 

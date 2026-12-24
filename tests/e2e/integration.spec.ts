@@ -104,7 +104,7 @@ test.describe("MCP endpoint for AI assistants", () => {
         expect(result.isError).toBeUndefined();
         expect(result.structuredContent).toMatchObject({
             translation: "[Dummy] Guten Tag",
-            source_language: null,
+            source_language: "auto",
             // "EN" is normalised to the English the app offers
             target_language: "en-us",
         });
@@ -180,5 +180,20 @@ test.describe("Deep link from the result card", () => {
         await expect(page.getByTestId("sourceTextInput")).toHaveValue("");
         // The page still works with its normal selectors.
         await expect(page.getByTestId("sourceTextInput")).toBeVisible();
+    });
+
+    test("does not take inherited property names for languages", async ({
+        page,
+        context,
+    }) => {
+        await skipTour(context);
+
+        await page.goto("/?text=Hallo&source=constructor&target=constructor");
+
+        await expect(page.getByTestId("sourceTextInput")).toHaveValue("Hallo");
+        const cookies = await context.cookies();
+        expect(cookies.map((cookie) => cookie.value)).not.toContain(
+            "constructor",
+        );
     });
 });

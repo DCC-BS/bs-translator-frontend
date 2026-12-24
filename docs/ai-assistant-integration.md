@@ -42,7 +42,7 @@ server connection.
 | ----------------- | ------------------------------------------------------------------------------------------------------------------ |
 | `text`            | required, at most 20,000 characters                                                                                |
 | `target_language` | required; a code of `app/models/languages.ts` (`en-us`, `fr`, …). `EN`, `en_US` and `en` are normalised to `en-us` |
-| `source_language` | optional; left out, the backend detects it                                                                         |
+| `source_language` | optional; left out, the backend detects it (the result and the card link then carry `auto`)                       |
 | `tone`, `context` | optional free text, passed to the backend                                                                          |
 | `domain`          | optional subject area of the translator (`Legal`, `Medical`, `Government`, …), for matching terminology            |
 | `glossary`        | optional, one `term: translation or explanation` per line                                                          |

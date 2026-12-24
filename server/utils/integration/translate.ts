@@ -54,6 +54,14 @@ export type LanguageDetection = {
     confidence: number;
 };
 
+/**
+ * DUMMY=false reaches the config as the string "false", which is truthy: only true and "true" switch dummy mode on.
+ */
+function usesDummyData(): boolean {
+    const flag: unknown = useRuntimeConfig().public.useDummyData;
+    return flag === true || flag === "true";
+}
+
 /** Which language a text is written in, as the translator's own detection sees it. */
 export async function detectLanguage(
     text: string,
@@ -61,7 +69,7 @@ export async function detectLanguage(
 ): Promise<LanguageDetection> {
     const config = useRuntimeConfig();
 
-    if (config.public.useDummyData) {
+    if (usesDummyData()) {
         return { language: "de", confidence: 0.99 };
     }
 
@@ -78,6 +86,8 @@ export async function detectLanguage(
         },
     );
     if (!response.ok) {
+        // An unread body keeps the connection busy.
+        await response.body?.cancel();
         throw new TranslationFailedError(
             `Der Übersetzer antwortete mit Status ${response.status}.`,
         );
@@ -108,7 +118,7 @@ export async function translateText(
 ): Promise<string> {
     const config = useRuntimeConfig();
 
-    if (config.public.useDummyData) {
+    if (usesDummyData()) {
         return `[Dummy] ${args.text}`;
     }
 
@@ -137,6 +147,8 @@ export async function translateText(
     });
 
     if (!response.ok) {
+        // An unread body keeps the connection busy.
+        await response.body?.cancel();
         throw new TranslationFailedError(
             `Der Übersetzer antwortete mit Status ${response.status}.`,
         );

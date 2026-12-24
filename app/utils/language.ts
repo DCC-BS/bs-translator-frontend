@@ -76,5 +76,5 @@ export function fromBCP47Code(bcp47: string): Language {
 export function isConcreteLanguage(
     code: string | undefined,
 ): code is Exclude<LanguageCode, "auto"> {
-    return !!code && code !== "auto" && code in languageMap;
+    return !!code && code !== "auto" && Object.hasOwn(languageMap, code);
 }
