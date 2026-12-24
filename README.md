@@ -28,6 +28,7 @@ BS Translator is a modern web application for advanced text translation with fil
 - **Drag & Drop Support**: Easy file upload with visual feedback
 - **Guided Onboarding Tour**: Built-in walkthrough with restart controls from the navigation bar
 - **Installable PWA**: App manifest and icons for adding the translator to devices
+- **AI assistant integration**: an MCP endpoint lets assistants such as Bebbi Bot translate for a user and show the result as a card; see [docs/ai-assistant-integration.md](docs/ai-assistant-integration.md)
 
 ## Technology Stack
 
@@ -53,21 +54,24 @@ APP_MODE=dev  # can be dev, ci, build or prod see https://dcc-bs.github.io/docum
 
 The following environment variables have defaults and can be overridden as needed:
 
-| Variable                                       | Description                                                                                     | Default                                             | Type                                                |
-| ---------------------------------------------- | ----------------------------------------------------------------------------------------------- | --------------------------------------------------- | --------------------------------------------------- |
+| Variable                                       | Description                                                                                                                                            | Default                                             | Type                                                |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------- | --------------------------------------------------- |
 | **App Configuration**                          |
-| `USE_FEEDBACK`                                 | Enable feedback feature                                                                         | `true`                                              | boolean                                             |
-| `DUMMY`                                        | Use dummy data (no backend requests)                                                            | `false`                                             | string                                              |
+| `USE_FEEDBACK`                                 | Enable feedback feature                                                                                                                                | `true`                                              | boolean                                             |
+| `DUMMY`                                        | Use dummy data (no backend requests)                                                                                                                   | `false`                                             | string                                              |
 | **Build-time Variables**                       |
-| `LOGGER_LAYER_URI`                             | Logger layer Nuxt module                                                                        | `github:DCC-BS/nuxt-layers/pino-logger`             | URL                                                 |
+| `LOGGER_LAYER_URI`                             | Logger layer Nuxt module                                                                                                                               | `github:DCC-BS/nuxt-layers/pino-logger`             | URL                                                 |
 | **Runtime Variables**                          |
-| `API_PORT`                                     | Backend API port                                                                                | `8000`                                              | port                                                |
-| `NUXT_API_URL`                                 | Backend API URL                                                                                 | `http://localhost:8000` (dev)                       | URL (public)                                        |
-| `NUXT_FEEDBACK_GITHUB_TOKEN`                   | GitHub token for feedback                                                                       | -                                                   | string (sensitive, required if `USE_FEEDBACK=true`) |
-| `LOG_LEVEL`                                    | Log level baked in at build time; at runtime it is the default of `NUXT_PUBLIC_LOGGER_LOGLEVEL` | `debug` (dev), `info` (otherwise)                   | enum: trace, debug, info, warn, error, fatal        |
-| `NUXT_PUBLIC_LOGGER_LOGLEVEL`                  | Runtime log level of the server and the browser loggers                                         | `LOG_LEVEL`                                         | enum: trace, debug, info, warn, error, fatal        |
-| `NUXT_PUBLIC_LOGGER_APP`                       | Service name in log lines (`app` field)                                                         | `bs-translator-frontend`                            | string                                              |
-| `NUXT_PUBLIC_APP_CONFIG_APP_LIST_URL_TEMPLATE` | App switcher link template, `{APP_NAME}` is replaced by the app slug                            | `http://{APP_NAME}.localhost.ch` (required in prod) | string                                              |
+| `API_PORT`                                     | Backend API port                                                                                                                                       | `8000`                                              | port                                                |
+| `NUXT_API_URL`                                 | Backend API URL                                                                                                                                        | `http://localhost:8000` (dev)                       | URL (public)                                        |
+| `NUXT_FEEDBACK_GITHUB_TOKEN`                   | GitHub token for feedback                                                                                                                              | -                                                   | string (sensitive, required if `USE_FEEDBACK=true`) |
+| `LOG_LEVEL`                                    | Log level baked in at build time; at runtime it is the default of `NUXT_PUBLIC_LOGGER_LOGLEVEL`                                                        | `debug` (dev), `info` (otherwise)                   | enum: trace, debug, info, warn, error, fatal        |
+| `NUXT_PUBLIC_LOGGER_LOGLEVEL`                  | Runtime log level of the server and the browser loggers                                                                                                | `LOG_LEVEL`                                         | enum: trace, debug, info, warn, error, fatal        |
+| `NUXT_PUBLIC_LOGGER_APP`                       | Service name in log lines (`app` field)                                                                                                                | `bs-translator-frontend`                            | string                                              |
+| `NUXT_PUBLIC_APP_CONFIG_APP_LIST_URL_TEMPLATE` | App switcher link template, `{APP_NAME}` is replaced by the app slug                                                                                   | `http://{APP_NAME}.localhost.ch` (required in prod) | string                                              |
+| `NUXT_INTEGRATION_ENABLED`                     | Switches the MCP endpoint `/api/integration/mcp` on (no login of its own: internal network only). To switch it off, leave this false and clear the key | false                                               | boolean                                             |
+| `NUXT_INTEGRATION_API_KEY`                     | Optional bearer key of the MCP endpoint; when set, callers must send it, and it also switches the endpoint on                                          | -                                                   | string (sensitive)                                  |
+| `NUXT_INTEGRATION_APP_URL`                     | Public URL of this app for the card's "open in the translator" link                                                                                    | origin of the request                               | URL                                                 |
 
 > **Note:** Build-time variables (`LOGGER_LAYER_URI`) are resolved during `nuxt build` and must be passed as build arguments in Docker.
 
