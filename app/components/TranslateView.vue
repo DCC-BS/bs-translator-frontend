@@ -38,6 +38,12 @@ onUnmounted(() => {
 // the page and translates. The query is dropped first so a reload does not repeat it.
 const route = useRoute();
 const router = useRouter();
+const linkTranslationPending = ref(false);
+watch([isTranslating, sourceText], ([translating, text]) => {
+    if (translating || text.trim() === "") {
+        linkTranslationPending.value = false;
+    }
+});
 onMounted(async () => {
     const link = parseDeepLink(route.query);
     if (!link) {
@@ -49,6 +55,9 @@ onMounted(async () => {
     // The text watcher in useTranslate translates it: the single trigger, no second request.
     if (link.text) {
         sourceText.value = link.text;
+        // Until that watcher fires (debounce) nothing is translating yet, but leaving would lose the text.
+        linkTranslationPending.value =
+            link.text.trim() !== "" && Boolean(targetLanguage.value);
     }
 });
 
@@ -71,7 +80,12 @@ const {
 );
 
 // Warn before a reload or leaving the page discards a running job.
-useLeavePageGuard(() => isTranslating.value || isConverting.value);
+useLeavePageGuard(
+    () =>
+        isTranslating.value ||
+        isConverting.value ||
+        linkTranslationPending.value,
+);
 
 const fileInputRef = ref<HTMLInputElement | null>(null);
 
